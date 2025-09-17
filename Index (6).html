@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>🇩🇿 متجر التطبيقات</title>
+    <style>
+        :root {
+            --green: #1fa44a;
+            --dark: #222;
+            --muted: #777;
+            --card: #fff;
+            --bg: #fff;
+            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+        }
+        html, body { height: 100%; margin: 0; background: var(--bg); color: var(--dark); }
+        header { background: linear-gradient(90deg, #fff 0, #f9fff9 100%); padding: 14px 20px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+        .brand { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .brand .flag { cursor: pointer; }
+        .header-actions { display: flex; align-items: center; gap: 12px; flex-grow: 1; justify-content: flex-end; }
+        .search-bar { display: none; align-items: center; justify-content: center; padding: 16px 20px; max-width: 1200px; margin: 0 auto; gap: 8px; }
+        .search-bar.active { display: flex; }
+        .search-group { display: flex; gap: 8px; flex-grow: 1; }
+        .search-group .input { flex-grow: 1; }
+        .search-group .btn { display: block; }
+        main { display: flex; gap: 20px; padding: 20px; max-width: 1200px; margin: 0 auto; flex-direction: column; }
+        nav { width: 260px; display: none; }
+        .card { background: var(--card); border-radius: 10px; padding: 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
+        .btn { background: var(--green); color: #fff; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn.ghost { background: transparent; color: var(--green); border: 2px solid var(--green); }
+        .muted { color: var(--muted); font-size: 13px; }
+        .apps { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+        .app-card { display: flex; align-items: center; gap: 16px; cursor: pointer; padding: 10px; border-radius: 10px; transition: background 0.2s; }
+        .app-card:hover { background: #f9f9f9; }
+        .app-card .thumb { width: 64px; height: 64px; min-width: 64px; background: #eee; border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .app-card .thumb.circle { border-radius: 50%; }
+        .app-card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .app-card .details { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+        .app-card .details .title { font-weight: 600; font-size: 16px; }
+        .app-card .details .meta-info { font-size: 13px; color: var(--muted); }
+        .app-card .details .desc { font-size: 14px; color: #555; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .small { font-size: 13px; }
+        .likes { display: flex; gap: 8px; align-items: center; }
+        .input, textarea, select { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ddd; font-size: 14px; }
+        form .row { display: flex; gap: 8px; }
+        .row > * { flex: 1; }
+        footer { padding: 20px; text-align: center; color: var(--muted); font-size: 13px; }
+        .modal-back { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; z-index: 50; }
+        .modal { background: var(--card); padding: 18px; border-radius: 12px; max-width: 680px; width: 94%; }
+        .topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .badge { background: #eee; padding: 4px 8px; border-radius: 8px; font-size: 12px; }
+        .badge.green { background: var(--green); color: #fff; }
+        .badge.red { background: red; color: #fff; }
+        .admin-back { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; align-items: flex-start; justify-content: center; z-index: 1200; padding-top: 20px; }
+        .admin-panel { background: #fff; border-radius: 8px; width: 95%; max-width: 1200px; min-height: 80vh; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); overflow: auto; padding: 0; margin-bottom: 20px; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid #eee; }
+        .admin-body { padding: 16px; }
+        .admin-tab-btn.active { background: var(--green); color: #fff; }
+        .like-btn {
+            background: #eee;
+            color: var(--dark);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+        }
+        .like-btn.liked {
+            background: #e94b35;
+            color: #fff;
+        }
+        .like-btn:hover {
+            opacity: 0.8;
+        }
+        .comment-section {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            margin-bottom: 80px;
+        }
+        .comment {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .comment-author {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        .comment-text {
+            font-size: 14px;
+            color: #444;
+        }
+        .add-comment {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        .screenshots-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 8px;
+            padding: 8px 0;
+            white-space: nowrap;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .screenshots-container::-webkit-scrollbar {
+            display: none;
+        }
+        .screenshots-container img {
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            min-width: 100px;
+            scroll-snap-align: center;
+            cursor: pointer;
+        }
+        .image-modal-back {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .image-modal-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            animation: fadeIn 0.3s;
+        }
+        .image-modal-content img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            max-height: 80vh;
+            object-fit: contain;
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #fff;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 110;
+        }
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #999;
+            text-decoration: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .download-prompt {
+            padding: 20px;
+            text-align: center;
+        }
+        .download-prompt h4 {
+            margin: 0 0 10px 0;
+        }
+        .download-prompt .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .app-section {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .app-section.active {
+            display: flex;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .section-header h3 {
+            margin: 0;
+        }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-top: 1px solid #eee;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
+            display: flex; /* تغيير هنا */
+            justify-content: space-around;
+            padding: 5px 0;
+            z-index: 1000;
+        }
+        .bottom-nav-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 8px 6px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .bottom-nav-btn.active {
+            color: var(--green);
+            background: #f0fff0;
+        }
+        .bottom-nav-btn:hover {
+            color: var(--green);
+        }
+        .bottom-nav-btn span {
+            font-size: 16px;
+        }
+        /* New styles for admin chat */
+        .chat-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .chat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        .chat-item:hover {
+            background-color: #f7f7f7;
+        }
+        .chat-messages {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+            height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .chat-message {
+            padding: 8px 12px;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .chat-message.user {
+            background-color: #e0f2fe;
+            align-self: flex-end;
+        }
+        .chat-message.admin {
+            background-color: #f0f0f0;
+            align-self: flex-start;
+        }
+        .chat-message-info {
+            font-size: 10px;
+            color: #999;
+            margin-top: 4px;
+            text-align: right;
+        }
+        .chat-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .chat-actions textarea {
+            flex-grow: 1;
+        }
+        .block-message-container {
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .block-message-container .chat-messages {
+            height: auto;
+            flex-grow: 1;
+            margin-top: 20px;
+        }
+        .message-sent-date {
+            font-size: 10px;
+            color: #888;
+            margin-top: 5px;
+            display: block;
+        }
+        .blocked-modal-body {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 40px);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .blocked-modal-body .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .modal.blocked-user {
+            padding: 0;
+            border-radius: 0;
+            height: 100vh;
+            max-width: 100%;
+        }
+        .modal-back.blocked-user {
+            align-items: flex-start;
+        }
+        .modal-back.blocked-user .modal {
+            margin-top: 0;
+        }
+        .modal.blocked-user .topline {
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+        }
+        .modal.blocked-user .chat-actions {
+            padding: 10px;
+            background: #fff;
+            border-top: 1px solid #eee;
+        }
+        /* Dropdown button styles */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 120px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 8px;
+            right: 0;
+            text-align: right;
+        }
+        .dropdown-content button {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: right;
+            cursor: pointer;
+        }
+        .dropdown-content button:hover {
+            background-color: #f1f1f1;
+        }
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+        @media (max-width: 880px) {
+            main { flex-direction: column; }
+            nav { width: 100%; display: block; }
+            .admin-panel { width: 100%; height: 100vh; border-radius: 0; max-width: none; }
+            .bottom-nav-btn { font-size: 12px; }
+            .bottom-nav-btn span { font-size: 16px; }
+            /* تعديل حجم المودال في شاشات الهاتف */
+            .modal {
+                width: 95%;
+                max-width: 100%;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <span class="flag" id="admin-flag">🇩🇿</span>
+            <div>
+                <div>متجر التطبيقات الجزائري</div>
+                <div class="muted" style="font-weight: 500">رفع، مشاركة، وبيع التطبيقات</div>
+            </div>
+        </div>
+        <div id="top-actions" style="display: flex; gap: 8px; align-items: center">
+            <span id="whoami" class="muted">غير مسجّل</span>
+            <button id="open-register" class="btn">تسجيل</button>
+            <button id="open-login" class="btn ghost">دخول</button>
+            <button id="logout-btn" class="btn ghost" style="display: none">خروج</button>
+        </div>
+    </header>
+    <div id="search-bar" class="search-bar">
+        <div id="search-group" class="search-group">
+            <input id="search" class="input" placeholder="ابحث باسم التطبيق..." />
+            <button id="search-in-bar-btn" class="btn">بحث</button>
+            <button id="close-search-btn" class="btn ghost">إغلاق</button>
+        </div>
+    </div>
+    <main>
+        <div class="card" id="upload-card" style="display:none">
+            <h3>رفع تطبيق</h3>
+            <p class="muted">يمكنك رفع تطبيقك، وسيتم نشره بعد موافقة المسؤول.</p>
+            <div style="display: flex; gap: 8px; margin-top: 10px">
+                <button id="open-upload" class="btn">رفع تطبيق</button>
+            </div>
+        </div>
+        <section id="applications-section" class="app-section active">
+            <div id="free-apps-section">
+                <div class="section-header">
+                    <h3 style="margin: 0;">تطبيقات مجانية</h3>
+                </div>
+                <div id="free-apps-list" class="apps"></div>
+            </div>
+            <div id="paid-apps-section">
+                <div class="section-header">
+                    <h3 style="margin: 0;">تطبيقات مدفوعة</h3>
+                </div>
+                <div id="paid-apps-list" class="apps"></div>
+            </div>
+        </section>
+        <section id="games-section" class="app-section">
+            <div id="free-games-section">
+                <div class="section-header">
+                    <h3 style="margin: 0;">ألعاب مجانية</h3>
+                </div>
+                <div id="free-games-list" class="apps"></div>
+            </div>
+            <div id="paid-games-section">
+                <div class="section-header">
+                    <h3 style="margin: 0;">ألعاب مدفوعة</h3>
+                </div>
+                <div id="paid-games-list" class="apps"></div>
+            </div>
+        </section>
+        
+        <section id="search-results-section" style="display:none">
+            <div id="search-results-list" class="apps"></div>
+        </section>
+    </main>
+    <div class="bottom-nav">
+        <button id="apps-btn" class="bottom-nav-btn active">
+            <span class="icon">📱</span>
+            التطبيقات
+        </button>
+        <button id="games-btn" class="bottom-nav-btn">
+            <span class="icon">🎮</span>
+            الألعاب
+        </button>
+        <button id="search-btn" class="bottom-nav-btn">
+            <span class="icon">🔍</span>
+            البحث
+        </button>
+    </div>
+    <div id="modal-back" class="modal-back">
+        <div id="modal" class="modal" role="dialog" aria-modal="true"></div>
+    </div>
+    <div id="admin-back" class="admin-back" aria-hidden="true">
+        <div id="admin-panel" class="admin-panel" role="dialog" aria-modal="true">
+            <div id="admin-login-form">
+                <div class="admin-header">
+                    <div style="display: flex; gap: 12px; align-items: center">
+                        <span style="font-weight: 700; font-size: 18px">🇩🇿 لوحة المسؤول</span>
+                        <div class="muted">متجر التطبيقات الجزائري</div>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center">
+                        <button id="admin-close" class="btn ghost close-admin-btn">إغلاق</button>
+                    </div>
+                </div>
+                <div class="admin-body">
+                    <section class="card" style="padding: 14px">
+                        <h3>تسجيل دخول المسؤول</h3>
+                        <p class="muted">أدخل بيانات المسؤول لعرض أدوات الإدارة.</p>
+                        <div style="max-width: 420px">
+                            <label>البريد الإلكتروني</label>
+                            <input id="adm-user" class="input" />
+                            <div style="height: 8px"></div>
+                            <label>كلمة المرور</label>
+                            <input id="adm-pass" type="password" class="input" />
+                            <div style="height: 8px"></div>
+                            <div style="display: flex; gap: 8px">
+                                <button id="adm-login" class="btn">دخول</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            <div id="admin-content-panel" style="display: none;">
+                <div class="admin-header">
+                    <div style="display: flex; gap: 12px; align-items: center">
+                        <span style="font-weight: 700; font-size: 18px">🇩🇿 لوحة المسؤول</span>
+                        <div class="muted">قائمة التطبيقات المرفوعة</div>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center">
+                        <button id="admin-logout" class="btn ghost close-admin-btn">تسجيل خروج</button>
+                    </div>
+                </div>
+                <div class="admin-body">
+                    <nav style="display: flex; gap: 8px; margin-bottom: 12px">
+                        <button class="btn admin-tab-btn active" data-tab="apps">التطبيقات</button>
+                        <button class="btn admin-tab-btn" data-tab="users">المستخدمين</button>
+                        <button class="btn admin-tab-btn" data-tab="pending">قيد المراجعة (<span id="pending-count">0</span>)</button>
+                        <button class="btn admin-tab-btn" data-tab="blocked-users-messages">رسائل الحظر (<span id="blocked-messages-count">0</span>)</button>
+                    </nav>
+                    <section id="admin-apps-tab">
+                        <section class="card" style="margin-top: 12px">
+                            <h3>قائمة التطبيقات المنشورة</h3>
+                            <div id="admin-table-container">جارٍ التحميل...</div>
+                        </section>
+                    </section>
+                    <section id="admin-users-tab" style="display: none">
+                        <section class="card" style="margin-top: 12px">
+                            <h3>قائمة المستخدمين</h3>
+                            <div id="admin-users-container">جارٍ التحميل...</div>
+                        </section>
+                    </section>
+                    <section id="admin-pending-tab" style="display: none">
+                        <section class="card" style="margin-top: 12px">
+                            <h3>تطبيقات بانتظار الموافقة</h3>
+                            <div id="admin-pending-container">جارٍ التحميل...</div>
+                        </section>
+                    </section>
+                    <section id="admin-blocked-users-messages-tab" style="display: none">
+                        <section class="card" style="margin-top: 12px">
+                            <h3>رسائل من المستخدمين المحظورين</h3>
+                            <div id="admin-blocked-messages-container">جارٍ التحميل...</div>
+                            <div id="admin-chat-view" style="display:none;margin-top:20px;">
+                                <div id="chat-header" style="font-weight:bold;margin-bottom:10px;"></div>
+                                <div class="chat-messages" id="admin-chat-messages"></div>
+                                <div class="chat-actions">
+                                    <textarea id="admin-chat-input" class="input" placeholder="اكتب ردك هنا..."></textarea>
+                                    <button id="admin-send-btn" class="btn">إرسال</button>
+                                </div>
+                                <button id="admin-back-to-list" class="btn ghost" style="margin-top:10px;">العودة للقائمة</button>
+                            </div>
+                        </section>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="image-modal-back" class="image-modal-back">
+        <span class="close-btn" id="image-modal-close-btn">&times;</span>
+        <div class="image-modal-content">
+            <img id="image-modal-img" src="" alt="صورة مكبرة">
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const DB_KEY = 'algeria_apps_v2';
+            const USER_KEY = 'algeria_users_v2';
+            const ADMIN_USER = 'nordjellouli10@gmail.com';
+            const ADMIN_PASS = 'baghdadz14';
+
+            function uid(prefix = 'id') { return prefix + '_' + Math.random().toString(36).slice(2, 10); }
+            function now() { return new Date().toISOString(); }
+            function by(id) { return document.getElementById(id); }
+            function readApps() { try { return JSON.parse(localStorage.getItem(DB_KEY) || '[]'); } catch (e) { console.error('خطأ في قراءة بيانات التطبيقات', e); localStorage.removeItem(DB_KEY); return []; } }
+            function saveApps(arr) { localStorage.setItem(DB_KEY, JSON.stringify(arr)); }
+            function readUsers() { try { return JSON.parse(localStorage.getItem(USER_KEY) || '{}'); } catch (e) { console.error('خطأ في قراءة بيانات المستخدمين', e); localStorage.removeItem(USER_KEY); return {}; } }
+            function saveUsers(u) { localStorage.setItem(USER_KEY, JSON.stringify(u)); }
+            
+            // إضافة بيانات تجريبية مع ملفات وهمية للتنزيل
+            if (!localStorage.getItem(DB_KEY)) {
+                saveApps([
+                    { id: uid(), name: 'تطبيق الطقس', category: 'app', thumb: 'https://via.placeholder.com/150/007bff/fff?text=Weather', desc: 'يوفر توقعات دقيقة للطقس في الجزائر.', type: 'free', downloads: 1200, status: 'published', fileUrl: 'https://example.com/weather_app.apk' },
+                    { id: uid(), name: 'لعبة الشطرنج', category: 'game', thumb: 'https://via.placeholder.com/150/007bff/fff?text=Chess', desc: 'لعبة شطرنج كلاسيكية مع مستويات صعوبة متعددة.', type: 'free', downloads: 850, status: 'published', fileUrl: 'https://example.com/chess_game.apk' },
+                    { id: uid(), name: 'تطبيق ملاحظاتي', category: 'app', thumb: 'https://via.placeholder.com/150/007bff/fff?text=Notes', desc: 'تطبيق بسيط لتدوين الملاحظات.', type: 'free', downloads: 2000, status: 'published', fileUrl: 'https://example.com/notes_app.apk' },
+                    { id: uid(), name: 'لعبة سباق السيارات', category: 'game', thumb: 'https://via.placeholder.com/150/007bff/fff?text=Racing', desc: 'تحدّى أصدقائك في سباقات سريعة ومثيرة.', type: 'paid', downloads: 450, price: 150, status: 'published', fileUrl: 'https://example.com/racing_game.apk' },
+                    { id: uid(), name: 'محرر صور احترافي', category: 'app', thumb: 'https://via.placeholder.com/150/007bff/fff?text=Photo+Editor', desc: 'أدوات قوية لتحرير الصور وإضافة فلاتر.', type: 'paid', downloads: 70, price: 250, status: 'published', fileUrl: 'https://example.com/photo_editor.apk' },
+                    { id: uid(), name: 'تطبيق قيد المراجعة', category: 'app', thumb: 'https://via.placeholder.com/150/ccc/555?text=Pending', desc: 'هذا التطبيق بانتظار الموافقة.', type: 'free', downloads: 0, status: 'pending', fileUrl: 'https://example.com/pending_app.apk' }
+                ]);
+            }
+
+            let currentUserEmail = null;
+            let currentChattingUser = null;
+            function saveCurrentUser(email) { localStorage.setItem('current_user_email', email); }
+            function getCurrentUserEmail() { return localStorage.getItem('current_user_email'); }
+            function clearCurrentUser() { localStorage.removeItem('current_user_email'); }
+            function escapeHtml(s) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+            
+            function closeModal() {
+                const modalBack = by('modal-back');
+                const modal = by('modal');
+                if (modalBack && modal) {
+                    modalBack.style.display = 'none';
+                    modal.innerHTML = '';
+                    modalBack.classList.remove('blocked-user');
+                    modal.classList.remove('blocked-user');
+                }
+            }
+            function closeAdminPanel() {
+                const adminBack = by('admin-back');
+                if (adminBack) {
+                    adminBack.style.display = 'none';
+                }
+            }
+            function showModal(html) {
+                const modalBack = by('modal-back');
+                const modal = by('modal');
+                if (modal && modalBack) {
+                    modal.innerHTML = html;
+                    modalBack.style.display = 'flex';
+                }
+            }
+            
+            function openImageModal(imageUrl) {
+                const modalBack = by('image-modal-back');
+                const modalImg = by('image-modal-img');
+                if (modalBack && modalImg) {
+                    modalImg.src = imageUrl;
+                    modalBack.style.display = 'flex';
+                }
+            }
+            function closeImageModal() {
+                const modalBack = by('image-modal-back');
+                if (modalBack) {
+                    modalBack.style.display = 'none';
+                }
+            }
+            function showAdminOverlay() { const b = by('admin-back'); if (!b) return; b.style.display = 'flex'; b.setAttribute('aria-hidden', 'false'); by('admin-panel').scrollTop = 0; }
+            function hideAdminOverlay() { const b = by('admin-back'); if (!b) return; b.style.display = 'none'; b.setAttribute('aria-hidden', 'true');}
+            
+            function renderAdminLogin() {
+                const loginForm = by('admin-login-form');
+                const contentPanel = by('admin-content-panel');
+                if (!loginForm || !contentPanel) return;
+                loginForm.style.display = 'block';
+                contentPanel.style.display = 'none';
+                showAdminOverlay();
+            }
+            function renderAdminPanel() {
+                const loginForm = by('admin-login-form');
+                const contentPanel = by('admin-content-panel');
+                if (!loginForm || !contentPanel) return;
+                loginForm.style.display = 'none';
+                contentPanel.style.display = 'block';
+                document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
+                const appsTabBtn = document.querySelector('.admin-tab-btn[data-tab="apps"]');
+                if (appsTabBtn) appsTabBtn.classList.add('active');
+                loadAdminTable('published');
+            }
+            function loadAdminTable(filterStatus) {
+                const apps = readApps();
+                const target = filterStatus === 'published' ? by('admin-table-container') : by('admin-pending-container');
+                if (!target) return;
+                const pendingCountElement = by('pending-count');
+                
+                let filteredApps = apps.filter(a => a.status === filterStatus);
+                if (pendingCountElement) {
+                    pendingCountElement.innerText = apps.filter(a => a.status === 'pending').length;
+                }
+                if (!filteredApps || !filteredApps.length) {
+                    target.innerHTML = `<div class="muted">لا توجد تطبيقات ${filterStatus === 'published' ? 'منشورة' : 'قيد المراجعة'} حالياً.</div>`;
+                    return;
+                }
+                let html = '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:#f7f7f7"><th style="padding:8px;border:1px solid #eee">اسم التطبيق</th><th style="padding:8px;border:1px solid #eee">المالك (البريد)</th><th style="padding:8px;border:1px solid #eee">التحميلات</th><th style="padding:8px;border:1px solid #eee">السعر</th><th style="padding:8px;border:1px solid #eee">أفعال</th></tr></thead><tbody>';
+                filteredApps.forEach(a => {
+                    html += `<tr>
+                        <td style="padding:8px;border:1px solid #eee">${escapeHtml(a.name)}</td>
+                        <td style="padding:8px;border:1px solid #eee">${escapeHtml(a.author || '')}</td>
+                        <td style="padding:8px;border:1px solid #eee">${a.downloads || 0}</td>
+                        <td style="padding:8px;border:1px solid #eee">${a.price ? `${a.price} دج` : 'مجاني'}</td>
+                        <td style="padding:8px;border:1px solid #eee">
+                            ${a.status === 'pending' ? `<button data-id="${a.id}" class="adm-publish" style="background:var(--green);color:#fff;border:0;padding:6px 8px;border-radius:6px;cursor:pointer">نشر</button>` : ''}
+                            <button data-id="${a.id}" class="adm-del" style="background:#e94b35;color:#fff;border:0;padding:6px 8px;border-radius:6px;cursor:pointer">حذف</button>
+                        </td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                target.innerHTML = html;
+                Array.from(target.querySelectorAll('.adm-del')).forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = btn.getAttribute('data-id');
+                        if (!confirm('هل أنت متأكد أنك تريد حذف التطبيق؟')) return;
+                        let db = readApps();
+                        db = db.filter(x => x.id !== id);
+                        saveApps(db);
+                        renderApps('app');
+                        renderApps('game');
+                        loadAdminTable('published');
+                        loadAdminTable('pending');
+                        alert('تم حذف التطبيق');
+                    });
+                });
+                Array.from(target.querySelectorAll('.adm-publish')).forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = btn.getAttribute('data-id');
+                        let db = readApps();
+                        const app = db.find(a => a.id === id);
+                        if (app) {
+                            app.status = 'published';
+                            saveApps(db);
+                            renderApps('app');
+                            renderApps('game');
+                            loadAdminTable('published');
+                            loadAdminTable('pending');
+                            alert('تم نشر التطبيق بنجاح.');
+                        }
+                    });
+                });
+            }
+            function loadUsersTable() {
+                const users = readUsers();
+                const target = by('admin-users-container');
+                if (!target) return;
+                const userList = Object.values(users);
+                if (!userList.length) {
+                    target.innerHTML = '<div class="muted">لا يوجد مستخدمون مسجلون حالياً.</div>';
+                    return;
+                }
+                let html = '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:#f7f7f7"><th style="padding:8px;border:1px solid #eee">الاسم</th><th style="padding:8px;border:1px solid #eee">البريد</th><th style="padding:8px;border:1px solid #eee">الحالة</th><th style="padding:8px;border:1px solid #eee">أفعال</th></tr></thead><tbody>';
+                userList.forEach(u => {
+                    html += `<tr>
+                        <td style="padding:8px;border:1px solid #eee">${escapeHtml(u.name)}</td>
+                        <td style="padding:8px;border:1px solid #eee">${escapeHtml(u.email)}</td>
+                        <td style="padding:8px;border:1px solid #eee">${u.isBlocked ? 'محظور' : 'نشط'}</td>
+                        <td style="padding:8px;border:1px solid #eee">
+                            <button data-email="${u.email}" class="adm-toggle-block" style="background:#e94b35;color:#fff;border:0;padding:6px 8px;border-radius:6px;cursor:pointer">${u.isBlocked ? 'إلغاء الحظر' : 'حظر'}</button>
+                            ${u.isBlocked ? `<button data-email="${u.email}" class="adm-view-messages" style="background:#007bff;color:#fff;border:0;padding:6px 8px;border-radius:6px;cursor:pointer">عرض الرسائل</button>` : ''}
+                        </td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                target.innerHTML = html;
+                Array.from(target.querySelectorAll('.adm-toggle-block')).forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const email = btn.getAttribute('data-email');
+                        if (!confirm(`هل أنت متأكد أنك تريد ${btn.innerText} هذا المستخدم؟`)) return;
+                        const users = readUsers();
+                        if (users[email]) {
+                            users[email].isBlocked = !users[email].isBlocked;
+                            saveUsers(users);
+                            loadUsersTable();
+                            alert(`تم ${users[email].isBlocked ? 'حظر' : 'إلغاء حظر'} المستخدم بنجاح.`);
+                        }
+                    });
+                });
+                Array.from(target.querySelectorAll('.adm-view-messages')).forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const email = btn.getAttribute('data-email');
+                        currentChattingUser = email;
+                        showAdminChat(email);
+                    });
+                });
+            }
+            function updateBlockedMessagesCount() {
+                const users = readUsers();
+                const count = Object.values(users).filter(u => u.isBlocked && u.messages && u.messages.some(m => !m.isRead)).length;
+                const blockedMessagesCountElement = by('blocked-messages-count');
+                if (blockedMessagesCountElement) {
+                    blockedMessagesCountElement.innerText = count;
+                }
+            }
+            function loadBlockedUsersMessages() {
+                const users = readUsers();
+                const target = by('admin-blocked-messages-container');
+                if (!target) return;
+                const blockedUsers = Object.values(users).filter(u => u.isBlocked && u.messages && u.messages.length > 0);
+                if (!blockedUsers.length) {
+                    target.innerHTML = '<div class="muted">لا توجد رسائل من مستخدمين محظورين حالياً.</div>';
+                    by('admin-chat-view').style.display = 'none';
+                    return;
+                }
+                let html = '<ul class="chat-list">';
+                blockedUsers.forEach(u => {
+                    const unreadCount = u.messages.filter(m => !m.isRead).length;
+                    html += `<li class="chat-item" data-email="${u.email}">
+                                <span>${escapeHtml(u.name)} (${escapeHtml(u.email)})</span>
+                                ${unreadCount > 0 ? `<span class="badge red">${unreadCount} رسالة جديدة</span>` : ''}
+                            </li>`;
+                });
+                html += '</ul>';
+                target.innerHTML = html;
+                Array.from(target.querySelectorAll('.chat-item')).forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        const email = item.getAttribute('data-email');
+                        currentChattingUser = email;
+                        showAdminChat(email);
+                    });
+                });
+            }
+            function showAdminChat(email) {
+                by('admin-blocked-messages-container').style.display = 'none';
+                by('admin-chat-view').style.display = 'block';
+                const user = readUsers()[email];
+                if (!user) return;
+                by('chat-header').innerText = `محادثة مع: ${user.name}`;
+                renderAdminChatMessages(user.messages || []);
+            }
+            function renderAdminChatMessages(messages) {
+                const container = by('admin-chat-messages');
+                container.innerHTML = '';
+                messages.forEach(m => {
+                    container.innerHTML += `<div class="chat-message ${m.sender === 'user' ? 'user' : 'admin'}">
+                                                ${escapeHtml(m.text)}
+                                                <span class="message-sent-date">${new Date(m.timestamp).toLocaleString('ar-DZ')}</span>
+                                            </div>`;
+                });
+                container.scrollTop = container.scrollHeight;
+                let users = readUsers();
+                if (users[currentChattingUser]) {
+                    users[currentChattingUser].messages.forEach(m => m.isRead = true);
+                    saveUsers(users);
+                    updateBlockedMessagesCount();
+                }
+            }
+            function sendAdminMessage() {
+                const input = by('admin-chat-input');
+                const text = input.value.trim();
+                if (!text || !currentChattingUser) return;
+                let users = readUsers();
+                if (users[currentChattingUser]) {
+                    users[currentChattingUser].messages.push({
+                        text,
+                        timestamp: now(),
+                        sender: 'admin',
+                        isRead: false
+                    });
+                    saveUsers(users);
+                    renderAdminChatMessages(users[currentChattingUser].messages);
+                    input.value = '';
+                }
+            }
+            
+            function renderApp(app, container) {
+                const html = `
+                    <div class="app-card" data-id="${app.id}">
+                        <div class="thumb">
+                            <img src="${escapeHtml(app.thumb)}" alt="شعار التطبيق" />
+                        </div>
+                        <div class="details">
+                            <div class="title">${escapeHtml(app.name)}</div>
+                            <div class="meta-info">${app.downloads || 0} عملية تحميل • ${app.price ? `${app.price} دج` : 'مجاني'}</div>
+                            <div class="desc">${escapeHtml(app.desc)}</div>
+                        </div>
+                        <div style="flex-shrink: 0;">
+                            <button class="btn download-btn" data-id="${app.id}">تنزيل</button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            }
+
+            function renderApps(category = 'all') {
+                const apps = readApps().filter(a => a.status === 'published');
+                const freeApps = apps.filter(a => a.category === category && a.type === 'free');
+                const paidApps = apps.filter(a => a.category === category && a.type === 'paid');
+                const freeList = category === 'app' ? by('free-apps-list') : by('free-games-list');
+                const paidList = category === 'app' ? by('paid-apps-list') : by('paid-games-list');
+                
+                if (freeList) {
+                    freeList.innerHTML = '';
+                    if (freeApps.length) {
+                        freeApps.forEach(app => renderApp(app, freeList));
+                    } else {
+                        freeList.innerHTML = `<div class="muted" style="text-align:center;">لا توجد تطبيقات مجانية حالياً في هذا القسم.</div>`;
+                    }
+                }
+                if (paidList) {
+                    paidList.innerHTML = '';
+                    if (paidApps.length) {
+                        paidApps.forEach(app => renderApp(app, paidList));
+                    } else {
+                        paidList.innerHTML = `<div class="muted" style="text-align:center;">لا توجد تطبيقات مدفوعة حالياً في هذا القسم.</div>`;
+                    }
+                }
+
+                document.querySelectorAll('.app-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        if (!e.target.classList.contains('download-btn')) {
+                            const id = card.getAttribute('data-id');
+                            const app = readApps().find(a => a.id === id);
+                            if (app) showAppDetails(app);
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.download-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const id = btn.getAttribute('data-id');
+                        const app = readApps().find(a => a.id === id);
+                        if (app) handleDownload(app);
+                    });
+                });
+            }
+
+            function showAppDetails(app) {
+                const html = `
+                    <div class="topline">
+                        <div style="display:flex;align-items:center;gap:12px">
+                            <div style="width:72px;height:72px;background:#eee;border-radius:18px;overflow:hidden">
+                                <img src="${escapeHtml(app.thumb)}" alt="شعار التطبيق" style="width:100%;height:100%;object-fit:cover" />
+                            </div>
+                            <div>
+                                <h3 style="margin:0">${escapeHtml(app.name)}</h3>
+                                <div class="muted" style="font-size:14px;margin-top:4px">بواسطة ${escapeHtml(app.author || 'غير معروف')}</div>
+                            </div>
+                        </div>
+                        <button id="close-modal-btn" class="btn ghost">إغلاق</button>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px;margin-bottom:20px">
+                        <div style="flex:1;text-align:center;border-left:1px solid #eee">
+                            <h4 style="margin:0">${app.downloads || 0}</h4>
+                            <div class="muted">تحميل</div>
+                        </div>
+                        <div style="flex:1;text-align:center;border-left:1px solid #eee">
+                            <h4 style="margin:0">${app.likes || 0}</h4>
+                            <div class="muted">إعجاب</div>
+                        </div>
+                        <div style="flex:1;text-align:center;border-left:1px solid #eee">
+                            <h4 style="margin:0">${app.stars || 0} / 5</h4>
+                            <div class="muted">تقييم</div>
+                        </div>
+                        <div style="flex:1;text-align:center">
+                            <h4 style="margin:0">${app.price ? `${app.price} دج` : 'مجاني'}</h4>
+                            <div class="muted">السعر</div>
+                        </div>
+                    </div>
+                    <p>${escapeHtml(app.desc || '')}</p>
+                    <div style="margin-top: 15px;">
+                        <button class="btn full-width" style="width:100%" id="download-app-btn" data-id="${app.id}">تنزيل</button>
+                    </div>
+                    <div style="margin-top: 15px; display:flex; gap:10px; align-items:center">
+                        <button class="like-btn" data-id="${app.id}">❤️</button>
+                        <div class="likes-count small">لا توجد إعجابات حتى الآن.</div>
+                    </div>
+                    ${app.screenshots && app.screenshots.length > 0 ? `
+                    <div style="margin-top:20px;">
+                        <h4 style="margin-bottom:10px;">لقطات الشاشة</h4>
+                        <div class="screenshots-container">
+                            ${app.screenshots.map(src => `<img src="${escapeHtml(src)}" alt="لقطة شاشة" class="screenshot-img">`).join('')}
+                        </div>
+                    </div>
+                    ` : ''}
+                    <div class="comment-section">
+                        <h4>التعليقات</h4>
+                        <div id="comments-container"></div>
+                        <div class="add-comment">
+                            <textarea id="comment-input" class="input" placeholder="اكتب تعليقك..."></textarea>
+                            <button id="post-comment" class="btn">نشر</button>
+                        </div>
+                    </div>
+                `;
+                showModal(html);
+                by('close-modal-btn').addEventListener('click', closeModal);
+
+                const downloadBtn = by('download-app-btn');
+                if (downloadBtn) {
+                    downloadBtn.addEventListener('click', () => handleDownload(app));
+                }
+                
+                document.querySelectorAll('.screenshot-img').forEach(img => {
+                    img.addEventListener('click', () => {
+                        openImageModal(img.src);
+                    });
+                });
+
+                const likeBtn = document.querySelector('.like-btn');
+                if (likeBtn) {
+                    const likesCountDiv = document.querySelector('.likes-count');
+                    const users = readUsers();
+                    const appLikes = app.likes || 0;
+                    likesCountDiv.innerText = `${appLikes} إعجاب${appLikes > 1 ? 'ات' : ''}`;
+                    const userEmail = getCurrentUserEmail();
+                    if (userEmail && users[userEmail] && users[userEmail].likedApps && users[userEmail].likedApps.includes(app.id)) {
+                        likeBtn.classList.add('liked');
+                    }
+                    likeBtn.addEventListener('click', () => {
+                        if (!userEmail) {
+                            alert('يجب عليك تسجيل الدخول للإعجاب بهذا التطبيق.');
+                            return;
+                        }
+                        let apps = readApps();
+                        let appToUpdate = apps.find(a => a.id === app.id);
+                        if (!appToUpdate) return;
+                        
+                        let users = readUsers();
+                        let user = users[userEmail];
+                        if (!user.likedApps) user.likedApps = [];
+                        
+                        if (user.likedApps.includes(app.id)) {
+                            user.likedApps = user.likedApps.filter(id => id !== app.id);
+                            appToUpdate.likes = (appToUpdate.likes || 1) - 1;
+                            likeBtn.classList.remove('liked');
+                        } else {
+                            user.likedApps.push(app.id);
+                            appToUpdate.likes = (appToUpdate.likes || 0) + 1;
+                            likeBtn.classList.add('liked');
+                        }
+                        
+                        saveApps(apps);
+                        saveUsers(users);
+                        likesCountDiv.innerText = `${appToUpdate.likes || 0} إعجاب${(appToUpdate.likes || 0) > 1 ? 'ات' : ''}`;
+                    });
+                }
+                
+                const commentsContainer = by('comments-container');
+                function renderComments() {
+                    if (!commentsContainer) return;
+                    commentsContainer.innerHTML = '';
+                    const comments = app.comments || [];
+                    if (comments.length === 0) {
+                        commentsContainer.innerHTML = `<div class="muted" style="text-align:center;">لا توجد تعليقات حتى الآن. كن أول من يعلق!</div>`;
+                    } else {
+                        comments.forEach(c => {
+                            commentsContainer.innerHTML += `
+                                <div class="comment">
+                                    <div class="comment-author">${escapeHtml(c.author)}</div>
+                                    <div class="comment-text">${escapeHtml(c.text)}</div>
+                                </div>
+                            `;
+                        });
+                    }
+                }
+                renderComments();
+                
+                const postCommentBtn = by('post-comment');
+                if (postCommentBtn) {
+                    postCommentBtn.addEventListener('click', () => {
+                        const userEmail = getCurrentUserEmail();
+                        if (!userEmail) {
+                            alert('يجب عليك تسجيل الدخول للتعليق.');
+                            return;
+                        }
+                        const users = readUsers();
+                        if (users[userEmail] && users[userEmail].isBlocked) {
+                            alert('عذراً، لا يمكنك التعليق لأن حسابك محظور.');
+                            showBlockedUserModal(users[userEmail]);
+                            return;
+                        }
+                        const commentInput = by('comment-input');
+                        const commentText = commentInput.value.trim();
+                        if (commentText) {
+                            let apps = readApps();
+                            let appToUpdate = apps.find(a => a.id === app.id);
+                            if (appToUpdate) {
+                                if (!appToUpdate.comments) {
+                                    appToUpdate.comments = [];
+                                }
+                                appToUpdate.comments.push({
+                                    author: users[userEmail].name,
+                                    text: commentText,
+                                    timestamp: now()
+                                });
+                                saveApps(apps);
+                                commentInput.value = '';
+                                renderComments();
+                            }
+                        }
+                    });
+                }
+            }
+
+            // وظيفة جديدة للتعامل مع التنزيل
+            function handleDownload(app) {
+                if (!app.fileUrl) {
+                    alert('عذراً، هذا التطبيق لا يحتوي على ملف قابل للتنزيل.');
+                    return;
+                }
+                
+                const userConfirmed = confirm(`هل أنت متأكد أنك تريد تنزيل تطبيق ${app.name}؟\nقد يطلب منك متصفحك إذنًا إضافيًا.`);
+                
+                if (userConfirmed) {
+                    const link = document.createElement('a');
+                    link.href = app.fileUrl;
+                    link.download = `${app.name.replace(/\s/g, '_')}.apk`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    let apps = readApps();
+                    let appToUpdate = apps.find(a => a.id === app.id);
+                    if (appToUpdate) {
+                        appToUpdate.downloads = (appToUpdate.downloads || 0) + 1;
+                        saveApps(apps);
+                        renderApps('app');
+                        renderApps('game');
+                    }
+                }
+            }
+            
+            function showBlockedUserModal(user) {
+                const modalBack = by('modal-back');
+                const modal = by('modal');
+                if (!modalBack || !modal) return;
+                
+                modalBack.style.display = 'flex';
+                modalBack.classList.add('blocked-user');
+                modal.classList.add('blocked-user');
+
+                const html = `
+                    <div class="topline">
+                        <span style="font-weight: bold; font-size: 18px;">حسابك محظور</span>
+                        <button id="close-blocked-modal" class="btn ghost">إغلاق</button>
+                    </div>
+                    <div class="blocked-modal-body">
+                        <p class="muted" style="text-align: center;">تم حظر حسابك. يمكنك إرسال رسالة إلى المسؤول للاستفسار عن سبب الحظر.</p>
+                        <div class="chat-messages" id="blocked-chat-messages"></div>
+                        <div class="chat-actions">
+                            <textarea id="blocked-chat-input" class="input" placeholder="اكتب رسالتك إلى المسؤول..."></textarea>
+                            <button id="blocked-send-btn" class="btn">إرسال</button>
+                        </div>
+                    </div>
+                `;
+                modal.innerHTML = html;
+
+                by('close-blocked-modal').addEventListener('click', closeModal);
+                
+                function renderBlockedMessages() {
+                    const container = by('blocked-chat-messages');
+                    container.innerHTML = '';
+                    const messages = (user.messages || []);
+                    messages.forEach(m => {
+                        container.innerHTML += `<div class="chat-message ${m.sender === 'user' ? 'user' : 'admin'}">${escapeHtml(m.text)}<span class="message-sent-date">${new Date(m.timestamp).toLocaleString('ar-DZ')}</span></div>`;
+                    });
+                    container.scrollTop = container.scrollHeight;
+                }
+                renderBlockedMessages();
+                
+                by('blocked-send-btn').addEventListener('click', () => {
+                    const input = by('blocked-chat-input');
+                    const text = input.value.trim();
+                    if (!text) return;
+                    let users = readUsers();
+                    users[user.email].messages.push({
+                        text,
+                        timestamp: now(),
+                        sender: 'user',
+                        isRead: false
+                    });
+                    saveUsers(users);
+                    input.value = '';
+                    renderBlockedMessages();
+                    updateBlockedMessagesCount();
+                });
+            }
+
+            function setupAdminListeners() {
+                by('admin-flag').addEventListener('click', renderAdminLogin);
+                by('admin-close').addEventListener('click', hideAdminOverlay);
+                by('admin-logout').addEventListener('click', () => {
+                    hideAdminOverlay();
+                    alert('تم تسجيل خروج المسؤول.');
+                });
+                by('adm-login').addEventListener('click', () => {
+                    const user = by('adm-user').value.trim();
+                    const pass = by('adm-pass').value.trim();
+                    if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                        renderAdminPanel();
+                    } else {
+                        alert('بيانات المسؤول غير صحيحة.');
+                    }
+                });
+
+                document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        document.querySelectorAll('section[id^="admin-"]').forEach(s => s.style.display = 'none');
+                        const tab = e.target.getAttribute('data-tab');
+                        by(`admin-${tab}-tab`).style.display = 'block';
+                        if (tab === 'apps') {
+                            loadAdminTable('published');
+                        } else if (tab === 'users') {
+                            loadUsersTable();
+                        } else if (tab === 'pending') {
+                            loadAdminTable('pending');
+                        } else if (tab === 'blocked-users-messages') {
+                            loadBlockedUsersMessages();
+                        }
+                    });
+                });
+                if (by('admin-back-to-list')) {
+                    by('admin-back-to-list').addEventListener('click', () => {
+                        by('admin-chat-view').style.display = 'none';
+                        by('admin-blocked-messages-container').style.display = 'block';
+                        loadBlockedUsersMessages();
+                    });
+                }
+                if (by('admin-send-btn')) {
+                    by('admin-send-btn').addEventListener('click', sendAdminMessage);
+                    by('admin-chat-input').addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            sendAdminMessage();
+                        }
+                    });
+                }
+            }
+            
+            function showMainPage() {
+                document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                
+                const currentSection = localStorage.getItem('current_section') || 'applications-section';
+                const section = by(currentSection);
+                if (section) section.style.display = 'flex';
+                
+                by('search-bar').classList.remove('active');
+                by('search-results-section').style.display = 'none';
+                
+                if (currentSection === 'applications-section') {
+                    by('apps-btn').classList.add('active');
+                    renderApps('app');
+                } else if (currentSection === 'games-section') {
+                    by('games-btn').classList.add('active');
+                    renderApps('game');
+                } else if (currentSection === 'search-results-section') {
+                    by('search-btn').classList.add('active');
+                    by('search-bar').classList.add('active');
+                }
+            }
+
+            function setupNavListeners() {
+                by('apps-btn').addEventListener('click', () => {
+                    document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                    by('applications-section').style.display = 'flex';
+                    document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                    by('apps-btn').classList.add('active');
+                    by('search-bar').classList.remove('active');
+                    by('search-results-section').style.display = 'none';
+                    localStorage.setItem('current_section', 'applications-section');
+                    renderApps('app');
+                });
+                by('games-btn').addEventListener('click', () => {
+                    document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                    by('games-section').style.display = 'flex';
+                    document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                    by('games-btn').classList.add('active');
+                    by('search-bar').classList.remove('active');
+                    by('search-results-section').style.display = 'none';
+                    localStorage.setItem('current_section', 'games-section');
+                    renderApps('game');
+                });
+                by('search-btn').addEventListener('click', () => {
+                    document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                    by('search-results-section').style.display = 'flex';
+                    by('search-bar').classList.add('active');
+                    document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                    by('search-btn').classList.add('active');
+                    localStorage.setItem('current_section', 'search-results-section');
+                });
+                by('close-search-btn').addEventListener('click', () => {
+                    showMainPage();
+                    by('search').value = '';
+                    by('search-results-list').innerHTML = '';
+                    localStorage.setItem('current_section', 'applications-section');
+                    renderApps('app');
+                });
+
+                by('search-in-bar-btn').addEventListener('click', () => {
+                    const searchTerm = by('search').value.toLowerCase();
+                    const apps = readApps().filter(a => a.status === 'published' && a.name.toLowerCase().includes(searchTerm));
+                    const resultsList = by('search-results-list');
+                    resultsList.innerHTML = '';
+                    if (apps.length > 0) {
+                        apps.forEach(app => renderApp(app, resultsList));
+                    } else {
+                        resultsList.innerHTML = '<div class="muted" style="text-align: center;">لا توجد نتائج مطابقة لبحثك.</div>';
+                    }
+                    
+                    document.querySelectorAll('.app-card').forEach(card => {
+                        card.addEventListener('click', (e) => {
+                            if (!e.target.classList.contains('download-btn')) {
+                                const id = card.getAttribute('data-id');
+                                const app = readApps().find(a => a.id === id);
+                                if (app) showAppDetails(app);
+                            }
+                        });
+                    });
+
+                    document.querySelectorAll('.download-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const id = btn.getAttribute('data-id');
+                            const app = readApps().find(a => a.id === id);
+                            if (app) handleDownload(app);
+                        });
+                    });
+                });
+            }
+            
+            function setupUserFlow() {
+                currentUserEmail = getCurrentUserEmail();
+                const users = readUsers();
+                if (currentUserEmail) {
+                    const user = users[currentUserEmail];
+                    if (user && user.isBlocked) {
+                        by('whoami').innerText = `مرحباً، ${user.name}`;
+                        by('open-register').style.display = 'none';
+                        by('open-login').style.display = 'none';
+                        by('logout-btn').style.display = 'none';
+                        showBlockedUserModal(user);
+                        return;
+                    }
+                }
+                
+                if (currentUserEmail) {
+                    by('whoami').innerText = `مرحباً، ${users[currentUserEmail].name}`;
+                    by('open-register').style.display = 'none';
+                    by('open-login').style.display = 'none';
+                    by('logout-btn').style.display = 'block';
+                    by('upload-card').style.display = 'block';
+                } else {
+                    by('whoami').innerText = 'غير مسجّل';
+                    by('open-register').style.display = 'block';
+                    by('open-login').style.display = 'block';
+                    by('logout-btn').style.display = 'none';
+                    by('upload-card').style.display = 'none';
+                }
+                
+                by('open-register').addEventListener('click', () => {
+                    showModal(`
+                        <div class="topline">
+                            <h3 style="margin:0">تسجيل مستخدم جديد</h3>
+                            <button id="close-modal-btn" class="btn ghost">إغلاق</button>
+                        </div>
+                        <form id="register-form">
+                            <label>اسم المستخدم</label>
+                            <input class="input" id="reg-name" required />
+                            <div style="height:8px"></div>
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" class="input" id="reg-email" required />
+                            <div style="height:8px"></div>
+                            <label>كلمة المرور</label>
+                            <input type="password" class="input" id="reg-pass" required />
+                            <div style="height:8px"></div>
+                            <button type="submit" class="btn">تسجيل</button>
+                        </form>
+                    `);
+                    by('close-modal-btn').addEventListener('click', closeModal);
+                    by('register-form').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const name = by('reg-name').value;
+                        const email = by('reg-email').value;
+                        const pass = by('reg-pass').value;
+                        let users = readUsers();
+                        if (users[email]) {
+                            alert('هذا البريد الإلكتروني مسجل بالفعل.');
+                            return;
+                        }
+                        users[email] = { name, email, pass, isBlocked: false, likedApps: [], messages: [] };
+                        saveUsers(users);
+                        saveCurrentUser(email);
+                        setupUserFlow();
+                        closeModal();
+                        alert('تم التسجيل بنجاح! يمكنك الآن رفع التطبيقات.');
+                    });
+                });
+
+                by('open-login').addEventListener('click', () => {
+                    showModal(`
+                        <div class="topline">
+                            <h3 style="margin:0">تسجيل الدخول</h3>
+                            <button id="close-modal-btn" class="btn ghost">إغلاق</button>
+                        </div>
+                        <form id="login-form">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" class="input" id="log-email" required />
+                            <div style="height:8px"></div>
+                            <label>كلمة المرور</label>
+                            <input type="password" class="input" id="log-pass" required />
+                            <div style="height:8px"></div>
+                            <button type="submit" class="btn">دخول</button>
+                        </form>
+                    `);
+                    by('close-modal-btn').addEventListener('click', closeModal);
+                    by('login-form').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const email = by('log-email').value;
+                        const pass = by('log-pass').value;
+                        const users = readUsers();
+                        if (users[email] && users[email].pass === pass) {
+                            if (users[email].isBlocked) {
+                                closeModal();
+                                showBlockedUserModal(users[email]);
+                                return;
+                            }
+                            saveCurrentUser(email);
+                            setupUserFlow();
+                            closeModal();
+                            alert('تم تسجيل الدخول بنجاح!');
+                        } else {
+                            alert('بيانات الدخول غير صحيحة.');
+                        }
+                    });
+                });
+
+                by('logout-btn').addEventListener('click', () => {
+                    clearCurrentUser();
+                    setupUserFlow();
+                    alert('تم تسجيل الخروج.');
+                });
+                
+                by('open-upload').addEventListener('click', () => {
+                    showModal(`
+                        <div class="topline">
+                            <h3 style="margin:0">رفع تطبيق جديد</h3>
+                            <button id="close-modal-btn" class="btn ghost">إغلاق</button>
+                        </div>
+                        <form id="upload-form">
+                            <label>اسم التطبيق</label>
+                            <input class="input" id="app-name" required />
+                            <div style="height:8px"></div>
+                            <label>وصف التطبيق</label>
+                            <textarea class="input" id="app-desc" required></textarea>
+                            <div style="height:8px"></div>
+                            <label>رابط أيقونة التطبيق (صورة)</label>
+                            <input type="url" class="input" id="app-thumb" required />
+                            <div style="height:8px"></div>
+                            <label>رابط ملف التطبيق (.apk أو .ipa)</label>
+                            <input type="url" class="input" id="app-file-url" placeholder="مثال: https://mywebsite.com/myapp.apk" required />
+                            <div style="height:8px"></div>
+                            <div class="row">
+                                <div style="flex: 2">
+                                    <label>نوع التطبيق</label>
+                                    <select class="input" id="app-type" required>
+                                        <option value="app">تطبيق</option>
+                                        <option value="game">لعبة</option>
+                                    </select>
+                                </div>
+                                <div style="flex: 2">
+                                    <label>السعر (بالدينار الجزائري)</label>
+                                    <input type="number" class="input" id="app-price" min="0" value="0" />
+                                </div>
+                            </div>
+                            <div style="height:8px"></div>
+                            <div style="margin-top: 10px; text-align: left;">
+                                <label>رابط لقطات الشاشة (افصل الروابط بفاصلة)</label>
+                                <textarea class="input" id="app-screenshots" placeholder="مثال: url1,url2,url3"></textarea>
+                            </div>
+                            <div style="height:8px"></div>
+                            <button type="submit" class="btn">إرسال للمراجعة</button>
+                        </form>
+                    `);
+                    by('close-modal-btn').addEventListener('click', closeModal);
+                    by('upload-form').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const newApp = {
+                            id: uid(),
+                            name: by('app-name').value,
+                            desc: by('app-desc').value,
+                            thumb: by('app-thumb').value,
+                            fileUrl: by('app-file-url').value,
+                            category: by('app-type').value,
+                            type: by('app-price').value === '0' ? 'free' : 'paid',
+                            price: parseInt(by('app-price').value),
+                            author: getCurrentUserEmail(),
+                            downloads: 0,
+                            likes: 0,
+                            comments: [],
+                            status: 'pending',
+                            screenshots: by('app-screenshots').value.split(',').map(s => s.trim()).filter(s => s)
+                        };
+                        let apps = readApps();
+                        apps.push(newApp);
+                        saveApps(apps);
+                        closeModal();
+                        alert('تم إرسال التطبيق للمراجعة بنجاح. سيتم نشره بعد موافقة المسؤول.');
+                    });
+                });
+            }
+
+            // وظيفة جديدة للتعامل مع التنزيل
+            function handleDownload(app) {
+                if (!app.fileUrl) {
+                    alert('عذراً، هذا التطبيق لا يحتوي على ملف قابل للتنزيل.');
+                    return;
+                }
+                
+                const userConfirmed = confirm(`هل أنت متأكد أنك تريد تنزيل تطبيق ${app.name}؟\nقد يطلب منك متصفحك إذنًا إضافيًا.`);
+                
+                if (userConfirmed) {
+                    const link = document.createElement('a');
+                    link.href = app.fileUrl;
+                    link.download = `${app.name.replace(/\s/g, '_')}.apk`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    let apps = readApps();
+                    let appToUpdate = apps.find(a => a.id === app.id);
+                    if (appToUpdate) {
+                        appToUpdate.downloads = (appToUpdate.downloads || 0) + 1;
+                        saveApps(apps);
+                        renderApps('app');
+                        renderApps('game');
+                    }
+                }
+            }
+            
+            function showBlockedUserModal(user) {
+                const modalBack = by('modal-back');
+                const modal = by('modal');
+                if (!modalBack || !modal) return;
+                
+                modalBack.style.display = 'flex';
+                modalBack.classList.add('blocked-user');
+                modal.classList.add('blocked-user');
+
+                const html = `
+                    <div class="topline">
+                        <span style="font-weight: bold; font-size: 18px;">حسابك محظور</span>
+                        <button id="close-blocked-modal" class="btn ghost">إغلاق</button>
+                    </div>
+                    <div class="blocked-modal-body">
+                        <p class="muted" style="text-align: center;">تم حظر حسابك. يمكنك إرسال رسالة إلى المسؤول للاستفسار عن سبب الحظر.</p>
+                        <div class="chat-messages" id="blocked-chat-messages"></div>
+                        <div class="chat-actions">
+                            <textarea id="blocked-chat-input" class="input" placeholder="اكتب رسالتك إلى المسؤول..."></textarea>
+                            <button id="blocked-send-btn" class="btn">إرسال</button>
+                        </div>
+                    </div>
+                `;
+                modal.innerHTML = html;
+
+                by('close-blocked-modal').addEventListener('click', closeModal);
+                
+                function renderBlockedMessages() {
+                    const container = by('blocked-chat-messages');
+                    container.innerHTML = '';
+                    const messages = (user.messages || []);
+                    messages.forEach(m => {
+                        container.innerHTML += `<div class="chat-message ${m.sender === 'user' ? 'user' : 'admin'}">${escapeHtml(m.text)}<span class="message-sent-date">${new Date(m.timestamp).toLocaleString('ar-DZ')}</span></div>`;
+                    });
+                    container.scrollTop = container.scrollHeight;
+                }
+                renderBlockedMessages();
+                
+                by('blocked-send-btn').addEventListener('click', () => {
+                    const input = by('blocked-chat-input');
+                    const text = input.value.trim();
+                    if (!text) return;
+                    let users = readUsers();
+                    users[user.email].messages.push({
+                        text,
+                        timestamp: now(),
+                        sender: 'user',
+                        isRead: false
+                    });
+                    saveUsers(users);
+                    input.value = '';
+                    renderBlockedMessages();
+                    updateBlockedMessagesCount();
+                });
+            }
+
+            function setupAdminListeners() {
+                by('admin-flag').addEventListener('click', renderAdminLogin);
+                by('admin-close').addEventListener('click', hideAdminOverlay);
+                by('admin-logout').addEventListener('click', () => {
+                    hideAdminOverlay();
+                    alert('تم تسجيل خروج المسؤول.');
+                });
+                by('adm-login').addEventListener('click', () => {
+                    const user = by('adm-user').value.trim();
+                    const pass = by('adm-pass').value.trim();
+                    if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                        renderAdminPanel();
+                    } else {
+                        alert('بيانات المسؤول غير صحيحة.');
+                    }
+                });
+
+                document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        document.querySelectorAll('section[id^="admin-"]').forEach(s => s.style.display = 'none');
+                        const tab = e.target.getAttribute('data-tab');
+                        by(`admin-${tab}-tab`).style.display = 'block';
+                        if (tab === 'apps') {
+                            loadAdminTable('published');
+                        } else if (tab === 'users') {
+                            loadUsersTable();
+                        } else if (tab === 'pending') {
+                            loadAdminTable('pending');
+                        } else if (tab === 'blocked-users-messages') {
+                            loadBlockedUsersMessages();
+                        }
+                    });
+                });
+                if (by('admin-back-to-list')) {
+                    by('admin-back-to-list').addEventListener('click', () => {
+                        by('admin-chat-view').style.display = 'none';
+                        by('admin-blocked-messages-container').style.display = 'block';
+                        loadBlockedUsersMessages();
+                    });
+                }
+                if (by('admin-send-btn')) {
+                    by('admin-send-btn').addEventListener('click', sendAdminMessage);
+                    by('admin-chat-input').addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            sendAdminMessage();
+                        }
+                    });
+                }
+            }
+            
+            function showMainPage() {
+                document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                
+                const currentSection = localStorage.getItem('current_section') || 'applications-section';
+                const section = by(currentSection);
+                if (section) section.style.display = 'flex';
+                
+                by('search-bar').classList.remove('active');
+                by('search-results-section').style.display = 'none';
+                
+                if (currentSection === 'applications-section') {
+                    by('apps-btn').classList.add('active');
+                    renderApps('app');
+                } else if (currentSection === 'games-section') {
+                    by('games-btn').classList.add('active');
+                    renderApps('game');
+                } else if (currentSection === 'search-results-section') {
+                    by('search-btn').classList.add('active');
+                    by('search-bar').classList.add('active');
+                }
+            }
+
+            function setupNavListeners() {
+                by('apps-btn').addEventListener('click', () => {
+                    document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                    by('applications-section').style.display = 'flex';
+                    document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                    by('apps-btn').classList.add('active');
+                    by('search-bar').classList.remove('active');
+                    by('search-results-section').style.display = 'none';
+                    localStorage.setItem('current_section', 'applications-section');
+                    renderApps('app');
+                });
+                by('games-btn').addEventListener('click', () => {
+                    document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                    by('games-section').style.display = 'flex';
+                    document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                    by('games-btn').classList.add('active');
+                    by('search-bar').classList.remove('active');
+                    by('search-results-section').style.display = 'none';
+                    localStorage.setItem('current_section', 'games-section');
+                    renderApps('game');
+                });
+                by('search-btn').addEventListener('click', () => {
+                    document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                    by('search-results-section').style.display = 'flex';
+                    by('search-bar').classList.add('active');
+                    document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                    by('search-btn').classList.add('active');
+                    localStorage.setItem('current_section', 'search-results-section');
+                });
+                by('close-search-btn').addEventListener('click', () => {
+                    showMainPage();
+                    by('search').value = '';
+                    by('search-results-list').innerHTML = '';
+                    localStorage.setItem('current_section', 'applications-section');
+                    renderApps('app');
+                });
+
+                by('search-in-bar-btn').addEventListener('click', () => {
+                    const searchTerm = by('search').value.toLowerCase();
+                    const apps = readApps().filter(a => a.status === 'published' && a.name.toLowerCase().includes(searchTerm));
+                    const resultsList = by('search-results-list');
+                    resultsList.innerHTML = '';
+                    if (apps.length > 0) {
+                        apps.forEach(app => renderApp(app, resultsList));
+                    } else {
+                        resultsList.innerHTML = '<div class="muted" style="text-align: center;">لا توجد نتائج مطابقة لبحثك.</div>';
+                    }
+                    
+                    document.querySelectorAll('.app-card').forEach(card => {
+                        card.addEventListener('click', (e) => {
+                            if (!e.target.classList.contains('download-btn')) {
+                                const id = card.getAttribute('data-id');
+                                const app = readApps().find(a => a.id === id);
+                                if (app) showAppDetails(app);
+                            }
+                        });
+                    });
+
+                    document.querySelectorAll('.download-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const id = btn.getAttribute('data-id');
+                            const app = readApps().find(a => a.id === id);
+                            if (app) handleDownload(app);
+                        });
+                    });
+                });
+            }
+            
+            function setupUserFlow() {
+                currentUserEmail = getCurrentUserEmail();
+                const users = readUsers();
+                if (currentUserEmail) {
+                    const user = users[currentUserEmail];
+                    if (user && user.isBlocked) {
+                        by('whoami').innerText = `مرحباً، ${user.name}`;
+                        by('open-register').style.display = 'none';
+                        by('open-login').style.display = 'none';
+                        by('logout-btn').style.display = 'none';
+                        showBlockedUserModal(user);
+                        return;
+                    }
+                }
+                
+                if (currentUserEmail) {
+                    by('whoami').innerText = `مرحباً، ${users[currentUserEmail].name}`;
+                    by('open-register').style.display = 'none';
+                    by('open-login').style.display = 'none';
+                    by('logout-btn').style.display = 'block';
+                    by('upload-card').style.display = 'block';
+                } else {
+                    by('whoami').innerText = 'غير مسجّل';
+                    by('open-register').style.display = 'block';
+                    by('open-login').style.display = 'block';
+                    by('logout-btn').style.display = 'none';
+                    by('upload-card').style.display = 'none';
+                }
+                
+                by('open-register').addEventListener('click', () => {
+                    showModal(`
+                        <div class="topline">
+                            <h3 style="margin:0">تسجيل مستخدم جديد</h3>
+                            <button id="close-modal-btn" class="btn ghost">إغلاق</button>
+                        </div>
+                        <form id="register-form">
+                            <label>اسم المستخدم</label>
+                            <input class="input" id="reg-name" required />
+                            <div style="height:8px"></div>
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" class="input" id="reg-email" required />
+                            <div style="height:8px"></div>
+                            <label>كلمة المرور</label>
+                            <input type="password" class="input" id="reg-pass" required />
+                            <div style="height:8px"></div>
+                            <button type="submit" class="btn">تسجيل</button>
+                        </form>
+                    `);
+                    by('close-modal-btn').addEventListener('click', closeModal);
+                    by('register-form').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const name = by('reg-name').value;
+                        const email = by('reg-email').value;
+                        const pass = by('reg-pass').value;
+                        let users = readUsers();
+                        if (users[email]) {
+                            alert('هذا البريد الإلكتروني مسجل بالفعل.');
+                            return;
+                        }
+                        users[email] = { name, email, pass, isBlocked: false, likedApps: [], messages: [] };
+                        saveUsers(users);
+                        saveCurrentUser(email);
+                        setupUserFlow();
+                        closeModal();
+                        alert('تم التسجيل بنجاح! يمكنك الآن رفع التطبيقات.');
+                    });
+                });
+
+                by('open-login').addEventListener('click', () => {
+                    showModal(`
+                        <div class="topline">
+                            <h3 style="margin:0">تسجيل الدخول</h3>
+                            <button id="close-modal-btn" class="btn ghost">إغلاق</button>
+                        </div>
+                        <form id="login-form">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" class="input" id="log-email" required />
+                            <div style="height:8px"></div>
+                            <label>كلمة المرور</label>
+                            <input type="password" class="input" id="log-pass" required />
+                            <div style="height:8px"></div>
+                            <button type="submit" class="btn">دخول</button>
+                        </form>
+                    `);
+                    by('close-modal-btn').addEventListener('click', closeModal);
+                    by('login-form').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const email = by('log-email').value;
+                        const pass = by('log-pass').value;
+                        const users = readUsers();
+                        if (users[email] && users[email].pass === pass) {
+                            if (users[email].isBlocked) {
+                                closeModal();
+                                showBlockedUserModal(users[email]);
+                                return;
+                            }
+                            saveCurrentUser(email);
+                            setupUserFlow();
+                            closeModal();
+                            alert('تم تسجيل الدخول بنجاح!');
+                        } else {
+                            alert('بيانات الدخول غير صحيحة.');
+                        }
+                    });
+                });
+
+                by('logout-btn').addEventListener('click', () => {
+                    clearCurrentUser();
+                    setupUserFlow();
+                    alert('تم تسجيل الخروج.');
+                });
+                
+                by('open-upload').addEventListener('click', () => {
+                    showModal(`
+                        <div class="topline">
+                            <h3 style="margin:0">رفع تطبيق جديد</h3>
+                            <button id="close-modal-btn" class="btn ghost">إغلاق</button>
+                        </div>
+                        <form id="upload-form">
+                            <label>اسم التطبيق</label>
+                            <input class="input" id="app-name" required />
+                            <div style="height:8px"></div>
+                            <label>وصف التطبيق</label>
+                            <textarea class="input" id="app-desc" required></textarea>
+                            <div style="height:8px"></div>
+                            <label>رابط أيقونة التطبيق (صورة)</label>
+                            <input type="url" class="input" id="app-thumb" required />
+                            <div style="height:8px"></div>
+                            <label>رابط ملف التطبيق (.apk أو .ipa)</label>
+                            <input type="url" class="input" id="app-file-url" placeholder="مثال: https://mywebsite.com/myapp.apk" required />
+                            <div style="height:8px"></div>
+                            <div class="row">
+                                <div style="flex: 2">
+                                    <label>نوع التطبيق</label>
+                                    <select class="input" id="app-type" required>
+                                        <option value="app">تطبيق</option>
+                                        <option value="game">لعبة</option>
+                                    </select>
+                                </div>
+                                <div style="flex: 2">
+                                    <label>السعر (بالدينار الجزائري)</label>
+                                    <input type="number" class="input" id="app-price" min="0" value="0" />
+                                </div>
+                            </div>
+                            <div style="height:8px"></div>
+                            <div style="margin-top: 10px; text-align: left;">
+                                <label>رابط لقطات الشاشة (افصل الروابط بفاصلة)</label>
+                                <textarea class="input" id="app-screenshots" placeholder="مثال: url1,url2,url3"></textarea>
+                            </div>
+                            <div style="height:8px"></div>
+                            <button type="submit" class="btn">إرسال للمراجعة</button>
+                        </form>
+                    `);
+                    by('close-modal-btn').addEventListener('click', closeModal);
+                    by('upload-form').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const newApp = {
+                            id: uid(),
+                            name: by('app-name').value,
+                            desc: by('app-desc').value,
+                            thumb: by('app-thumb').value,
+                            fileUrl: by('app-file-url').value,
+                            category: by('app-type').value,
+                            type: by('app-price').value === '0' ? 'free' : 'paid',
+                            price: parseInt(by('app-price').value),
+                            author: getCurrentUserEmail(),
+                            downloads: 0,
+                            likes: 0,
+                            comments: [],
+                            status: 'pending',
+                            screenshots: by('app-screenshots').value.split(',').map(s => s.trim()).filter(s => s)
+                        };
+                        let apps = readApps();
+                        apps.push(newApp);
+                        saveApps(apps);
+                        closeModal();
+                        alert('تم إرسال التطبيق للمراجعة بنجاح. سيتم نشره بعد موافقة المسؤول.');
+                    });
+                });
+            }
+
+            // وظيفة جديدة للتعامل مع التنزيل
+            function handleDownload(app) {
+                if (!app.fileUrl) {
+                    alert('عذراً، هذا التطبيق لا يحتوي على ملف قابل للتنزيل.');
+                    return;
+                }
+                
+                const userConfirmed = confirm(`هل أنت متأكد أنك تريد تنزيل تطبيق ${app.name}؟\nقد يطلب منك متصفحك إذنًا إضافيًا.`);
+                
+                if (userConfirmed) {
+                    const link = document.createElement('a');
+                    link.href = app.fileUrl;
+                    link.download = `${app.name.replace(/\s/g, '_')}.apk`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    let apps = readApps();
+                    let appToUpdate = apps.find(a => a.id === app.id);
+                    if (appToUpdate) {
+                        appToUpdate.downloads = (appToUpdate.downloads || 0) + 1;
+                        saveApps(apps);
+                        renderApps('app');
+                        renderApps('game');
+                    }
+                }
+            }
+            
+            function showBlockedUserModal(user) {
+                const modalBack = by('modal-back');
+                const modal = by('modal');
+                if (!modalBack || !modal) return;
+                
+                modalBack.style.display = 'flex';
+                modalBack.classList.add('blocked-user');
+                modal.classList.add('blocked-user');
+
+                const html = `
+                    <div class="topline">
+                        <span style="font-weight: bold; font-size: 18px;">حسابك محظور</span>
+                        <button id="close-blocked-modal" class="btn ghost">إغلاق</button>
+                    </div>
+                    <div class="blocked-modal-body">
+                        <p class="muted" style="text-align: center;">تم حظر حسابك. يمكنك إرسال رسالة إلى المسؤول للاستفسار عن سبب الحظر.</p>
+                        <div class="chat-messages" id="blocked-chat-messages"></div>
+                        <div class="chat-actions">
+                            <textarea id="blocked-chat-input" class="input" placeholder="اكتب رسالتك إلى المسؤول..."></textarea>
+                            <button id="blocked-send-btn" class="btn">إرسال</button>
+                        </div>
+                    </div>
+                `;
+                modal.innerHTML = html;
+
+                by('close-blocked-modal').addEventListener('click', closeModal);
+                
+                function renderBlockedMessages() {
+                    const container = by('blocked-chat-messages');
+                    container.innerHTML = '';
+                    const messages = (user.messages || []);
+                    messages.forEach(m => {
+                        container.innerHTML += `<div class="chat-message ${m.sender === 'user' ? 'user' : 'admin'}">${escapeHtml(m.text)}<span class="message-sent-date">${new Date(m.timestamp).toLocaleString('ar-DZ')}</span></div>`;
+                    });
+                    container.scrollTop = container.scrollHeight;
+                }
+                renderBlockedMessages();
+                
+                by('blocked-send-btn').addEventListener('click', () => {
+                    const input = by('blocked-chat-input');
+                    const text = input.value.trim();
+                    if (!text) return;
+                    let users = readUsers();
+                    users[user.email].messages.push({
+                        text,
+                        timestamp: now(),
+                        sender: 'user',
+                        isRead: false
+                    });
+                    saveUsers(users);
+                    input.value = '';
+                    renderBlockedMessages();
+                    updateBlockedMessagesCount();
+                });
+            }
+
+            function setupAdminListeners() {
+                by('admin-flag').addEventListener('click', renderAdminLogin);
+                by('admin-close').addEventListener('click', hideAdminOverlay);
+                by('admin-logout').addEventListener('click', () => {
+                    hideAdminOverlay();
+                    alert('تم تسجيل خروج المسؤول.');
+                });
+                by('adm-login').addEventListener('click', () => {
+                    const user = by('adm-user').value.trim();
+                    const pass = by('adm-pass').value.trim();
+                    if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                        renderAdminPanel();
+                    } else {
+                        alert('بيانات المسؤول غير صحيحة.');
+                    }
+                });
+
+                document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        document.querySelectorAll('section[id^="admin-"]').forEach(s => s.style.display = 'none');
+                        const tab = e.target.getAttribute('data-tab');
+                        by(`admin-${tab}-tab`).style.display = 'block';
+                        if (tab === 'apps') {
+                            loadAdminTable('published');
+                        } else if (tab === 'users') {
+                            loadUsersTable();
+                        } else if (tab === 'pending') {
+                            loadAdminTable('pending');
+                        } else if (tab === 'blocked-users-messages') {
+                            loadBlockedUsersMessages();
+                        }
+                    });
+                });
+                if (by('admin-back-to-list')) {
+                    by('admin-back-to-list').addEventListener('click', () => {
+                        by('admin-chat-view').style.display = 'none';
+                        by('admin-blocked-messages-container').style.display = 'block';
+                        loadBlockedUsersMessages();
+                    });
+                }
+                if (by('admin-send-btn')) {
+                    by('admin-send-btn').addEventListener('click', sendAdminMessage);
+                    by('admin-chat-input').addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            sendAdminMessage();
+                        }
+                    });
+                }
+            }
+            
+            function showMainPage() {
+                document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                
+                const currentSection = localStorage.getItem('current_section') || 'applications-section';
+                const section = by(currentSection);
+                if (section) section.style.display = 'flex';
+                
+                by('search-bar').classList.remove('active');
+                by('search-results-section').style.display = 'none';
+                
+                if (currentSection === 'applications-section') {
+                    by('apps-btn').classList.add('active');
+                    renderApps('app');
+                } else if (currentSection === 'games-section') {
+                    by('games-btn').classList.add('active');
+                    renderApps('game');
+                } else if (currentSection === 'search-results-section') {
+                    by('search-btn').classList.add('active');
+                    by('search-bar').classList.add('active');
+                }
+            }
+
+            function setupNavListeners() {
+                by('apps-btn').addEventListener('click', () => {
+                    document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                    by('applications-section').style.display = 'flex';
+                    document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                    by('apps-btn').classList.add('active');
+                    by('search-bar').classList.remove('active');
+                    by('search-results-section').style.display = 'none';
+                    localStorage.setItem('current_section', 'applications-section');
+                    renderApps('app');
+                });
+                by('games-btn').addEventListener('click', () => {
+                    document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                    by('games-section').style.display = 'flex';
+                    document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                    by('games-btn').classList.add('active');
+                    by('search-bar').classList.remove('active');
+                    by('search-results-section').style.display = 'none';
+                    localStorage.setItem('current_section', 'games-section');
+                    renderApps('game');
+                });
+                by('search-btn').addEventListener('click', () => {
+                    document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                    by('search-results-section').style.display = 'flex';
+                    by('search-bar').classList.add('active');
+                    document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+                    by('search-btn').classList.add('active');
+                    localStorage.setItem('current_section', 'search-results-section');
+                });
+                by('close-search-btn').addEventListener('click', () => {
+                    showMainPage();
+                    by('search').value = '';
+                    by('search-results-list').innerHTML = '';
+                    localStorage.setItem('current_section', 'applications-section');
+                    renderApps('app');
+                });
+
+                by('search-in-bar-btn').addEventListener('click', () => {
+                    const searchTerm = by('search').value.toLowerCase();
+                    const apps = readApps().filter(a => a.status === 'published' && a.name.toLowerCase().includes(searchTerm));
+                    const resultsList = by('search-results-list');
+                    resultsList.innerHTML = '';
+                    if (apps.length > 0) {
+                        apps.forEach(app => renderApp(app, resultsList));
+                    } else {
+                        resultsList.innerHTML = '<div class="muted" style="text-align: center;">لا توجد نتائج مطابقة لبحثك.</div>';
+                    }
+                    
+                    document.querySelectorAll('.app-card').forEach(card => {
+                        card.addEventListener('click', (e) => {
+                            if (!e.target.classList.contains('download-btn')) {
+                                const id = card.getAttribute('data-id');
+                                const app = readApps().find(a => a.id === id);
+                                if (app) showAppDetails(app);
+                            }
+                        });
+                    });
+
+                    document.querySelectorAll('.download-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const id = btn.getAttribute('data-id');
+                            const app = readApps().find(a => a.id === id);
+                            if (app) handleDownload(app);
+                        });
+                    });
+                });
+            }
+            
+            function setupUserFlow() {
+                currentUserEmail = getCurrentUserEmail();
+                const users = readUsers();
+                if (currentUserEmail) {
+                    const user = users[currentUserEmail];
+                    if (user && user.isBlocked) {
+                        by('whoami').innerText = `مرحباً، ${user.name}`;
+                        by('open-register').style.display = 'none';
+                        by('open-login').style.display = 'none';
+                        by('logout-btn').style.display = 'none';
+                        showBlockedUserModal(user);
+                        return;
+                    }
+                }
+                
+                if (currentUserEmail) {
+                    by('whoami').innerText = `مرحباً، ${users[currentUserEmail].name}`;
+                    by('open-register').style.display = 'none';
+                    by('open-login').style.display = 'none';
+                    by('logout-btn').style.display = 'block';
+                    by('upload-card').style.display = 'block';
+                } else {
+                    by('whoami').innerText = 'غير مسجّل';
+                    by('open-register').style.display = 'block';
+                    by('open-login').style.display = 'block';
+                    by('logout-btn').style.display = 'none';
+                    by('upload-card').style.display = 'none';
+                }
+                
+                by('open-register').addEventListener('click', () => {
+                    showModal(`
+                        <div class="topline">
+                            <h3 style="margin:0">تسجيل مستخدم جديد</h3>
+                            <button id="close-modal-btn" class="btn ghost">إغلاق</button>
+                        </div>
+                        <form id="register-form">
+                            <label>اسم المستخدم</label>
+                            <input class="input" id="reg-name" required />
+                            <div style="height:8px"></div>
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" class="input" id="reg-email" required />
+                            <div style="height:8px"></div>
+                            <label>كلمة المرور</label>
+                            <input type="password" class="input" id="reg-pass" required />
+                            <div style="height:8px"></div>
+                            <button type="submit" class="btn">تسجيل</button>
+                        </form>
+                    `);
+                    by('close-modal-btn').addEventListener('click', closeModal);
+                    by('register-form').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const name = by('reg-name').value;
+                        const email = by('reg-email').value;
+                        const pass = by('reg-pass').value;
+                        let users = readUsers();
+                        if (users[email]) {
+                            alert('هذا البريد الإلكتروني مسجل بالفعل.');
+                            return;
+                        }
+                        users[email] = { name, email, pass, isBlocked: false, likedApps: [], messages: [] };
+                        saveUsers(users);
+                        saveCurrentUser(email);
+                        setupUserFlow();
+                        closeModal();
+                        alert('تم التسجيل بنجاح! يمكنك الآن رفع التطبيقات.');
+                    });
+                });
+
+                by('open-login').addEventListener('click', () => {
+                    showModal(`
+                        <div class="topline">
+                            <h3 style="margin:0">تسجيل الدخول</h3>
+                            <button id="close-modal-btn" class="btn ghost">إغلاق</button>
+                        </div>
+                        <form id="login-form">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" class="input" id="log-email" required />
+                            <div style="height:8px"></div>
+                            <label>كلمة المرور</label>
+                            <input type="password" class="input" id="log-pass" required />
+                            <div style="height:8px"></div>
+                            <button type="submit" class="btn">دخول</button>
+                        </form>
+                    `);
+                    by('close-modal-btn').addEventListener('click', closeModal);
+                    by('login-form').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const email = by('log-email').value;
+                        const pass = by('log-pass').value;
+                        const users = readUsers();
+                        if (users[email] && users[email].pass === pass) {
+                            if (users[email].isBlocked) {
+                                closeModal();
+                                showBlockedUserModal(users[email]);
+                                return;
+                            }
+                            saveCurrentUser(email);
+                            setupUserFlow();
+                            closeModal();
+                            alert('تم تسجيل الدخول بنجاح!');
+                        } else {
+                            alert('بيانات الدخول غير صحيحة.');
+                        }
+                    });
+                });
+
+                by('logout-btn').addEventListener('click', () => {
+                    clearCurrentUser();
+                    setupUserFlow();
+                    alert('تم تسجيل الخروج.');
+                });
+                
+                by('open-upload').addEventListener('click', () => {
+                    showModal(`
+                        <div class="topline">
+                            <h3 style="margin:0">رفع تطبيق جديد</h3>
+                            <button id="close-modal-btn" class="btn ghost">إغلاق</button>
+                        </div>
+                        <form id="upload-form">
+                            <label>اسم التطبيق</label>
+                            <input class="input" id="app-name" required />
+                            <div style="height:8px"></div>
+                            <label>وصف التطبيق</label>
+                            <textarea class="input" id="app-desc" required></textarea>
+                            <div style="height:8px"></div>
+                            <label>رابط أيقونة التطبيق (صورة)</label>
+                            <input type="url" class="input" id="app-thumb" required />
+                            <div style="height:8px"></div>
+                            <label>رابط ملف التطبيق (.apk أو .ipa)</label>
+                            <input type="url" class="input" id="app-file-url" placeholder="مثال: https://mywebsite.com/myapp.apk" required />
+                            <div style="height:8px"></div>
+                            <div class="row">
+                                <div style="flex: 2">
+                                    <label>نوع التطبيق</label>
+                                    <select class="input" id="app-type" required>
+                                        <option value="app">تطبيق</option>
+                                        <option value="game">لعبة</option>
+                                    </select>
+                                </div>
+                                <div style="flex: 2">
+                                    <label>السعر (بالدينار الجزائري)</label>
+                                    <input type="number" class="input" id="app-price" min="0" value="0" />
+                                </div>
+                            </div>
+                            <div style="height:8px"></div>
+                            <div style="margin-top: 10px; text-align: left;">
+                                <label>رابط لقطات الشاشة (افصل الروابط بفاصلة)</label>
+                                <textarea class="input" id="app-screenshots" placeholder="مثال: url1,url2,url3"></textarea>
+                            </div>
+                            <div style="height:8px"></div>
+                            <button type="submit" class="btn">إرسال للمراجعة</button>
+                        </form>
+                    `);
+                    by('close-modal-btn').addEventListener('click', closeModal);
+                    by('upload-form').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const newApp = {
+                            id: uid(),
+                            name: by('app-name').value,
+                            desc: by('app-desc').value,
+                            thumb: by('app-thumb').value,
+                            fileUrl: by('app-file-url').value,
+                            category: by('app-type').value,
+                            type: by('app-price').value === '0' ? 'free' : 'paid',
+                            price: parseInt(by('app-price').value),
+                            author: getCurrentUserEmail(),
+                            downloads: 0,
+                            likes: 0,
+                            comments: [],
+                            status: 'pending',
+                            screenshots: by('app-screenshots').value.split(',').map(s => s.trim()).filter(s => s)
+                        };
+                        let apps = readApps();
+                        apps.push(newApp);
+                        saveApps(apps);
+                        closeModal();
+                        alert('تم إرسال التطبيق للمراجعة بنجاح. سيتم نشره بعد موافقة المسؤول.');
+                    });
+                });
+            }
+
+            // Initial setup
+            setupAdminListeners();
+            setupNavListeners();
+            setupUserFlow();
+            showMainPage();
+            by('image-modal-close-btn').addEventListener('click', closeImageModal);
+            updateBlockedMessagesCount();
+        });
+    </script>
+</body>
+</html>
